@@ -1,48 +1,575 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kuis PKWU Herbal Nonpangan</title>
-<style>
-:root{--bg:#08131d;--panel:#112331;--panel2:#172d3c;--text:#edf6fb;--muted:#a9c0ce;--accent:#55d6a5;--accent2:#76b9ff;--wrong:#ff7585;--border:#294455}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#173449 0,#08131d 50%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);min-height:100vh;padding:18px}
-main{max-width:850px;margin:0 auto}.card{background:rgba(17,35,49,.94);border:1px solid var(--border);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 15px 40px #0004}
-h1{margin:0 0 8px;font-size:clamp(24px,5vw,36px)}.sub{color:var(--muted);margin:0 0 20px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-.pill{padding:7px 11px;border-radius:999px;background:#203d50;color:#bfe5f8;font-size:13px}
-.progress{height:8px;background:#263b4b;border-radius:99px;overflow:hidden;margin:18px 0}.bar{height:100%;width:0;background:var(--accent);transition:width .25s}
-#question{font-size:18px;line-height:1.6;margin:20px 0}.options{display:grid;gap:10px}button{font:inherit;color:inherit;cursor:pointer}.option{width:100%;text-align:left;background:var(--panel2);border:1px solid var(--border);padding:13px 15px;border-radius:14px;transition:.15s}.option:hover:not(:disabled){border-color:var(--accent2);transform:translateY(-1px)}.option:disabled{cursor:default;opacity:1}.option.correct{border-color:var(--accent);background:#143b34}.option.incorrect{border-color:var(--wrong);background:#42242d}.option .letter{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#284253;margin-right:10px;font-weight:700}
-.feedback{margin-top:14px;padding:13px;border-radius:12px;display:none;line-height:1.5}.feedback.show{display:block}.feedback.good{background:#143b34;color:#b9f6d8}.feedback.bad{background:#42242d;color:#ffd2d8}
-.actions{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:18px;flex-wrap:wrap}.primary,.secondary{border:0;border-radius:12px;padding:12px 17px;font-weight:700}.primary{background:var(--accent);color:#06271d}.secondary{background:#284253}.primary:disabled{opacity:.4;cursor:not-allowed}
-.small{font-size:13px;color:var(--muted)}.hide{display:none!important}.result{text-align:center}.score{font-size:54px;font-weight:800;color:var(--accent);margin:12px 0}.review{margin-top:18px;text-align:left}.review-item{padding:12px;border:1px solid var(--border);border-radius:12px;margin:9px 0}.review-item p{margin:6px 0}.truefalse{display:flex;gap:10px}.tfbtn{flex:1;text-align:center}
-@media(max-width:500px){body{padding:10px}.card{border-radius:17px;padding:17px}#question{font-size:16px}}
-</style></head>
-<body><main>
-<section id="start" class="card">
-<div class="top"><span class="pill">PKWU · Herbal Nonpangan</span><span class="pill">25 soal</span></div>
-<h1>Kuis Herbal 🌿</h1><p class="sub">Latihan berdasarkan teks soal yang kamu kirim. Isi pertanyaan dan pilihan dijaga; urutan pilihan pilihan-ganda diacak setiap sesi.</p>
-<ul><li>25 soal asli (pilihan ganda dan benar/salah)</li><li>Pilihan A–E diacak untuk soal pilihan ganda</li><li>Skor dan review jawaban di akhir</li><li>Bisa diulang kapan saja</li></ul>
-<button class="primary" onclick="startQuiz()">Mulai kuis</button>
-</section>
-<section id="quiz" class="card hide">
-<div class="top"><span class="pill" id="num"></span><span class="pill" id="scoreLive"></span></div>
-<div class="progress"><div class="bar" id="bar"></div></div>
-<div id="question"></div><div id="options" class="options"></div>
-<div id="feedback" class="feedback"></div>
-<div class="actions"><span class="small" id="hint">Pilih satu jawaban.</span><button id="next" class="primary" disabled onclick="nextQuestion()">Berikutnya →</button></div>
-</section>
-<section id="result" class="card result hide"><div class="pill">Kuis selesai</div><h1>Hasil latihan</h1><div class="score" id="finalScore"></div><p id="summary"></p><button class="primary" onclick="showReview()">Lihat pembahasan</button> <button class="secondary" onclick="startQuiz()">Ulangi kuis</button><div id="review" class="review hide"></div></section>
-</main>
-<script>
-const original=[{"type": "mc", "q": "Maya sering merasa tegang, cemas, dan lelah secara mental setelah bekerja di depan layar komputer sepanjang hari. Ia menyalakan diffuser penyerbuk aroma di ruang kerjanya dengan meneteskan minyak esensial tanaman serai. Efek terapeutik utama minyak serai yang langsung dirasakan oleh Maya adalah…", "opts": ["Peningkatan tekanan darah secara mendadak", "Sensasi aromaterapi relaksasi serta efek antimikroba ruangan", "Rasa kantuk berat yang tidak terkontrol di siang hari", "Penurunan daya ingat sementara", "Efek mendinginkan kulit secara topikal tanpa aroma"], "ans": 1}, {"type": "mc", "q": "Siska mengeluhkan kulit wajahnya yang kemerahan dan perih akibat iritasi ringan setelah beraktivitas di bawah paparan sinar matahari sore. Ia memoleskan salep herbal kamomil (chamomile). Kandungan senyawa aktif spesifik dalam kamomil yang bekerja menenangkan iritasi tersebut adalah…", "opts": ["Minyak esensial antiinflamasi", "Andrographolide dan saponin", "Kurkumin dan piperin", "Eugenol dan tanin cair", "Vitamin C sintetis dan menthol"], "ans": 0}, {"type": "mc", "q": "Selain memberikan nilai estetika keharuman, sifat biologis komprehensif minyak atsiri herbal yang menyebabkannya sangat efektif diformulasikan ke dalam produk hand sanitizer dan sabun mandi adalah…", "opts": ["Bersifat antibakteri, antivirus, dan antijamur", "Bersifat racun keras bagi jaringan kulit manusia", "Kemampuannya menyerap radiasi nuklir", "Sifatnya yang dapat membekukan darah dalam pembuluh", "Bersifat korosif terhadap benda padat"], "ans": 0}, {"type": "mc", "q": "Siti bermaksud membuat sabun pembersih tangan cair ramah lingkungan untuk anak-anak sekolah dasar guna mencegah penularan kuman penyakit. Ia mengekstrak daun sirih yang melimpah di pekarangan rumahnya. Kombinasi kandungan senyawa alami daun sirih manakah yang secara bersama-sama memberikan daya antiseptik, antibakteri, dan antioksidan yang kuat?", "opts": ["Andrographolide, kurkumin, dan eugenol", "Minyak atsiri, fenol, tanin, dan flavonoid", "Linalool, geraniol, dan kurkuminoid", "Saponin murni dan vitamin C sintetis", "Asam sitrat, tanin, dan ekstrak menthol"], "ans": 1}, {"type": "tf", "q": "Mengapa dalam rantai industri kosmetik herbal, minyak atsiri (essential oil) dijuluki sebagai bahan ‘inti’ dan memiliki harga jual per mililiter yang paling tinggi dibandingkan ekstrak cair biasa? Karena merupakan konsentrat hasil penyulingan senyawa volatil bernilai tinggi.", "ans": true}, {"type": "tf", "q": "Ibu Lina memproduksi sabun mandi batang berbahan dasar ekstrak sirih. Selain membersihkan kotoran fisik, nilai tambah utama sabun sirih ini jika dibandingkan dengan sabun detergen kimia sintetis biasa adalah melindungi kulit dari mikroorganisme secara antiseptik alami tanpa mengiritasi keras.", "ans": true}, {"type": "mc", "q": "Dewi sering terganggu oleh jerawat batu (acne vulgaris) yang meradang di area wajah. Dokter kulit menyarankan penggunaan bahan alami pendamping yang mengandung antioksidan kuat untuk menekan pertumbuhan bakteri penyebab jerawat sekaligus meredakan pembengkakan kemerahan. Masker wajah berbahan rimpang kunyit dipilih karena kandungan senyawa aktif utamanya, yaitu…", "opts": ["Eugenol", "Kurkumin", "Andrographolide", "Citronellal", "Chamazulene"], "ans": 1}, {"type": "mc", "q": "Seorang peneliti herbal membandingkan keunggulan ekstrak daun sirih dengan cengkeh untuk memformulasi sabun mandi antiseptik. Persamaan mendasar sifat farmakologis kedua tanaman herbal ini dalam produk kebersihan tubuh adalah…", "opts": ["Keduanya tidak mengandung minyak atsiri", "Keduanya kaya akan senyawa antiseptik", "Keduanya hanya bisa diolah menjadi minuman seduhan", "Keduanya berfungsi sebagai bahan pemutih pakaian", "Keduanya tidak memiliki nilai ekonomi di pasar"], "ans": 1}, {"type": "mc", "q": "Seorang petani menyuling 100 kg bunga lavender segar dengan ketel uap. Setelah melewati kondensor, diperoleh cairan minyak atsiri murni. Karakteristik fisik khas minyak atsiri lavender yang membedakannya dari air suling adalah…", "opts": ["Berwarna hitam pekat dan padat seperti batu", "Bersifat mudah menguap (volatil)", "Sangat mudah larut bersatu sempurna dalam air tanpa batas", "Tidak memiliki bau sama sekali dan mengkristal di suhu ruang", "Memiliki berat jenis yang selalu jauh lebih berat dari raksa"], "ans": 1}, {"type": "mc", "q": "Rian mengalami masalah sulit tidur (insomnia) di malam hari akibat stres pekerjaan, sekaligus sering terganggu oleh gigitan nyamuk di kamarnya. Tanaman herbal manakah yang paling multifungsi untuk diolah menjadi produk non-pangan berupa lilin aromaterapi atau lotion guna mengatasi kedua masalah Rian sekaligus?", "opts": ["Sambiloto", "Kunyit", "Lavender", "Sirih", "Kamomil"], "ans": 2}, {"type": "tf", "q": "Sebuah bisnis industri kreatif membuat produk lilin aromaterapi lavender. Saat lilin ini dinyalakan di dalam kamar mandi atau ruang tidur sebelum beristirahat, fungsi psikologis utama yang dicari oleh konsumen adalah menerangi ruangan setara dengan lampu sorot stadion.", "ans": false}, {"type": "mc", "q": "Sebuah klinik kesehatan meracik hand sanitizer herbal berbahan dasar ekstrak daun sirih sebagai opsi bagi pasien yang alergi terhadap pembersih tangan berbasis alkohol konsentrasi tinggi. Alasan pemilihan sirih sebagai substitusi alkohol adalah…", "opts": ["Ekstrak sirih tidak berwarna sehingga tidak terlihat", "Sirih memiliki senyawa fenol dan antiseptik alami", "Daun sirih sangat mudah terbakar jika terkena percikan api", "Harga daun sirih selalu gratis di semua daerah", "Sirih mengandung alkohol alami sebanyak 95%"], "ans": 1}, {"type": "tf", "q": "Pak Joko hendak membuka industri kosmetik herbal. Ia meluangkan waktu satu bulan penuh untuk menyusun dokumen perencanaan bisnis yang matang dari deskripsi hingga proyeksi keuangan. Tujuan utama Pak Joko melakukan perencanaan ini adalah memastikan tidak ada pesaing lain yang boleh berjualan di kota yang sama.", "ans": false}, {"type": "mc", "q": "Pak Bowo mengekstrak daun sirih dengan cara merebusnya langsung dalam air mendidih versus menyulingnya menggunakan ketel uap minyak atsiri. Keunggulan utama minyak atsiri hasil penyulingan dibandingkan air rebusan biasa adalah…", "opts": ["Minyak atsiri lebih cepat basi dalam dua jam", "Minyak atsiri merupakan konsentrat murni", "Air rebusan mengandung lebih banyak minyak murni", "Penyulingan tidak memerlukan peralatan sama sekali", "Air rebusan dapat menguap sempurna tanpa sisa"], "ans": 1}, {"type": "mc", "q": "Aris mencatat modal awal alat Rp5.000.000, biaya bahan baku Rp2.000.000, serta menargetkan keuntungan bersih Rp1.500.000 per bulan dari jualan pelembap bibir. Dua tahapan perencanaan usaha yang dicakup dalam kegiatan Aris tersebut adalah…", "opts": ["Deskripsi Usaha dan Analisis Pasar", "Biaya Produksi dan Proyeksi Pendapatan", "Analisis Pasar dan Proyeksi Pendapatan", "Deskripsi Usaha dan Strategi Pemasaran", "Strategi Pemasaran dan Analisis Pasar"], "ans": 1}, {"type": "tf", "q": "Doni merancang strategi mempromosikan lilin aromaterapi lavendernya melalui pembuatan konten edukasi di TikTok, endorsement selebgram, serta membuka booth di pameran kerajinan. Langkah Doni dalam skema perencanaan usaha tergolong pada Strategi Pemasaran.", "ans": true}, {"type": "tf", "q": "Apabila seorang calon pengusaha sabun herbal sirih langsung meluncurkan produknya dalam jumlah ribuan unit tanpa melakukan ‘Analisis Pasar’ terlebih dahulu, risiko bisnis paling nyata yang membayangi usahanya adalah produk tidak sesuai kebutuhan/selera konsumen sehingga tidak laku dan kalah bersaing.", "ans": true}, {"type": "mc", "q": "Dalam proses penyulingan minyak atsiri cengkeh, mengapa teknisi operator distilasi harus mengontrol suhu uap air secara cermat agar tidak terlalu tinggi melampaui batas yang ditentukan?", "opts": ["Agar ketel distilasi tidak berubah warna menjadi merah", "Untuk mencegah kerusakan pada senyawa aktif beraroma", "Agar air di dalam ketel tidak pernah habis", "Agar minyak atsiri berubah menjadi gas abadi", "Untuk memperlambat proses ekstraksi hingga bertahun-tahun"], "ans": 1}, {"type": "mc", "q": "Sebuah laboratorium kecantikan memformulasi produk serum wajah alami gabungan dari ekstrak sambiloto dan kunyit. Alasan ilmiah paling tepat dibalik kombinasi kedua bahan herbal tersebut dalam produk kosmetik adalah…", "opts": ["Menghasilkan warna merah menyala alami tanpa bahan pewarna", "Menyinergikan sifat regenerasi kulit sambiloto dengan sifat antiinflamasi", "Menghilangkan aroma herbal agar serum tidak berbau", "Membuat produk serum tahan disimpan hingga 20 tahun", "Menurunkan harga jual produk agar dapat dijual sangat murah"], "ans": 1}, {"type": "mc", "q": "Lina menyebarkan kuesioner online kepada 200 responden calon konsumen untuk mengetahui seberapa besar minat masyarakat membeli hand sanitizer herbal berbahan sirih, serta memetakan produk kompetitor di pasar. Langkah Lina ini merupakan tahap…", "opts": ["Deskripsi Usaha", "Strategi Pemasaran", "Biaya Produksi", "Analisis Pasar", "Proyeksi Pendapatan"], "ans": 3}, {"type": "mc", "q": "Seorang pencinta alam memproduksi lotion herbal yang menggabungkan ekstrak lavender dan minyak atsiri serai untuk digunakan saat kegiatan jelajah hutan (camping). Manfaat ganda utama yang diperoleh pengguna lotion ini adalah…", "opts": ["Kulit menjadi berkilau di dalam kegelapan malam", "Menjaga kelembapan kulit sekaligus melindungi dari gigitan serangga", "Meningkatkan suhu tubuh hingga 40 derajat Celsius", "Menggantikan fungsi pakaian hangat di area pegunungan", "Menarik perhatian hewan liar untuk mendekat"], "ans": 1}, {"type": "mc", "q": "Pak Joko menyuling rumpun serai wangi di pabrik rumahannya. Cairan minyak atsiri serai yang dihasilkan dari penampung distilat paling tepat dialokasikan sebagai bahan baku utama untuk industri pembuatan…", "opts": ["Aromaterapi relaksasi dan kosmetik", "Bahan bakar mesin disel kapal laut", "Sirup manis konsumsi anak-anak", "Pupuk kimia buatan skala besar", "Pewarna tekstil pakaian wol"], "ans": 0}, {"type": "mc", "q": "Seorang wirausahawan kosmetik memproduksi serum minyak aromaterapi berbasis cengkeh untuk perlindungan kulit dari paparan radikal bebas polusi perkotaan. Keunggulan utama minyak atsiri cengkeh dibandingkan minyak atsiri herbal lainnya dalam aplikasi perawatan kulit adalah…", "opts": ["Kemampuannya mendinginkan suhu kulit secara instan", "Aroma manis buah yang disukai anak-anak", "Kandungan antioksidan kuat yang ampuh melawan radikal bebas", "Kemampuannya mengubah pigmen warna kulit menjadi cerah putih", "Kandungan airnya yang sangat tinggi untuk hidrasi"], "ans": 2}, {"type": "mc", "q": "Tono hendak mendirikan wirausaha minyak atsiri sirih. Sebelum membeli mesin distilasi, ia terlebih dahulu merumuskan visi perusahaan, tujuan jangka panjang, serta deskripsi umum keunggulan produknya. Tahapan perencanaan usaha yang sedang dilakukan Tono adalah…", "opts": ["Deskripsi Usaha", "Analisis Pasar", "Strategi Pemasaran", "Biaya Produksi", "Proyeksi Pendapatan"], "ans": 0}, {"type": "mc", "q": "Dalam sistem alat penyulingan minyak atsiri, uap panas yang membawa molekul minyak dari daun lavender dialirkan melewati pipa spiral yang direndam air dingin. Perubahan wujud zat dari uap menjadi cairan minyak murni pada proses ini dinamakan…", "opts": ["Sublimasi", "Evaporasi", "Kondensasi", "Kristalisasi", "Oksidasi"], "ans": 2}];
-let quiz=[],idx=0,score=0,answers=[];
-function shuffle(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function startQuiz(){quiz=shuffle(original).map(q=>{if(q.type==='mc'){let opts=q.opts.map((t,i)=>({t,correct:i===q.ans}));return {...q,opts:shuffle(opts)}}return q});idx=0;score=0;answers=[];document.getElementById('start').classList.add('hide');document.getElementById('result').classList.add('hide');document.getElementById('quiz').classList.remove('hide');render()}
-function render(){let q=quiz[idx];document.getElementById('num').textContent=`Soal ${idx+1} / ${quiz.length}`;document.getElementById('scoreLive').textContent=`Skor: ${score}`;document.getElementById('bar').style.width=`${idx/quiz.length*100}%`;document.getElementById('question').textContent=q.q;let opts=document.getElementById('options');opts.innerHTML='';let fb=document.getElementById('feedback');fb.className='feedback';fb.textContent='';document.getElementById('next').disabled=true;
-if(q.type==='mc'){q.opts.forEach((o,i)=>{let b=document.createElement('button');b.className='option';b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span>${esc(o.t)}`;b.onclick=()=>selectMC(i);opts.appendChild(b)})}else{opts.className='options truefalse';['Benar','Salah'].forEach((v,i)=>{let b=document.createElement('button');b.className='option tfbtn';b.textContent=v;b.onclick=()=>selectTF(i===0);opts.appendChild(b)})}
-}
-function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function reveal(correct,chosen){let q=quiz[idx];answers.push({q,chosen,correct});if(correct)score++;let fb=document.getElementById('feedback');fb.className='feedback show '+(correct?'good':'bad');fb.textContent=correct?'Benar!':'Belum tepat. Jawaban yang benar: '+(q.type==='mc'?q.opts.find(o=>o.correct).t:(q.ans?'Benar':'Salah'));document.querySelectorAll('.option').forEach((b,i)=>{b.disabled=true;if(q.type==='mc'){if(q.opts[i].correct)b.classList.add('correct');else if(i===chosen)b.classList.add('incorrect')}else{if((i===0)===q.ans)b.classList.add('correct');else if((i===0)===chosen)b.classList.add('incorrect')}});document.getElementById('scoreLive').textContent=`Skor: ${score}`;document.getElementById('next').disabled=false;document.getElementById('next').textContent=idx===quiz.length-1?'Lihat hasil':'Berikutnya →';document.getElementById('hint').textContent='Jawaban sudah dicatat.'}
-function selectMC(i){reveal(quiz[idx].opts[i].correct,i)}
-function selectTF(v){reveal(v===quiz[idx].ans,v?0:1)}
-function nextQuestion(){idx++;if(idx>=quiz.length)finish();else render()}
-function finish(){document.getElementById('quiz').classList.add('hide');document.getElementById('result').classList.remove('hide');document.getElementById('finalScore').textContent=`${score} / ${quiz.length}`;document.getElementById('summary').textContent=`Nilai: ${Math.round(score/quiz.length*100)}% — ${score===quiz.length?'Sempurna!':score>=20?'Bagus sekali!':'Terus latihan, kamu pasti makin menguasai.'}`;document.getElementById('review').classList.add('hide');document.getElementById('bar').style.width='100%'}
-function showReview(){let r=document.getElementById('review');r.innerHTML='<h2>Review jawaban</h2>'+answers.map((a,i)=>{let correctText=a.q.type==='mc'?a.q.opts.find(o=>o.correct).t:(a.q.ans?'Benar':'Salah');let chosenText=a.q.type==='mc'?a.chosen:(a.chosen?'Benar':'Salah');return `<div class="review-item"><b>${i+1}. ${esc(a.q.q)}</b><p>Jawaban kamu: ${esc(String(chosenText))} ${a.correct?'✓':'✗'}</p><p>Jawaban benar: <b>${esc(correctText)}</b></p></div>`}).join('');r.classList.toggle('hide')}
-</script></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kuis PKWU Herbal Nonpangan</title>
+  <style>
+    :root {
+      --bg: #08131d;
+      --panel: #112331;
+      --panel2: #172d3c;
+      --text: #edf6fb;
+      --muted: #a9c0ce;
+      --accent: #55d6a5;
+      --accent2: #76b9ff;
+      --wrong: #ff7585;
+      --border: #294455;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #173449 0, #08131d 55%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      min-height: 100dvh;
+      padding: clamp(10px, 3vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    main {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .card {
+      width: 100%;
+      background: rgba(17, 35, 49, 0.95);
+      border: 1px solid var(--border);
+      border-radius: clamp(16px, 3vw, 24px);
+      padding: clamp(16px, 4vw, 32px);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.35);
+      overflow-wrap: anywhere;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 5vw, 36px);
+      line-height: 1.2;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(18px, 3.5vw, 22px);
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0 0 18px;
+      font-size: clamp(14px, 2.5vw, 16px);
+      line-height: 1.55;
+    }
+
+    ul {
+      margin: 0 0 22px;
+      padding-left: 20px;
+      line-height: 1.7;
+      font-size: clamp(14px, 2.4vw, 15.5px);
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #203d50;
+      color: #bfe5f8;
+      font-size: clamp(12px, 2.2vw, 13.5px);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .progress {
+      height: 8px;
+      background: #263b4b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 18px 0;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    #question {
+      font-size: clamp(16px, 3.2vw, 19px);
+      line-height: 1.65;
+      margin: 18px 0 20px;
+      font-weight: 500;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .options.truefalse {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      padding: clamp(12px, 2.5vw, 14px) clamp(13px, 2.8vw, 16px);
+      border-radius: 14px;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: clamp(14px, 2.6vw, 15.5px);
+      line-height: 1.45;
+    }
+
+    .option:hover:not(:disabled) {
+      border-color: var(--accent2);
+      transform: translateY(-1px);
+    }
+
+    .option:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    .option.correct {
+      border-color: var(--accent);
+      background: #143b34;
+    }
+
+    .option.incorrect {
+      border-color: var(--wrong);
+      background: #42242d;
+    }
+
+    .option .letter {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #284253;
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 1px;
+    }
+
+    .tfbtn {
+      justify-content: center;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      display: none;
+      line-height: 1.55;
+      font-size: clamp(13.5px, 2.5vw, 15px);
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.good {
+      background: #143b34;
+      color: #b9f6d8;
+      border: 1px solid rgba(85, 214, 165, 0.35);
+    }
+
+    .feedback.bad {
+      background: #42242d;
+      color: #ffd2d8;
+      border: 1px solid rgba(255, 117, 133, 0.35);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .primary,
+    .secondary {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: clamp(14px, 2.5vw, 15px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #06271d;
+    }
+
+    .secondary {
+      background: #284253;
+      color: var(--text);
+    }
+
+    .primary:hover:not(:disabled),
+    .secondary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .small {
+      font-size: clamp(12.5px, 2.2vw, 13.5px);
+      color: var(--muted);
+    }
+
+    .hide {
+      display: none !important;
+    }
+
+    .result {
+      text-align: center;
+    }
+
+    .score {
+      font-size: clamp(40px, 11vw, 56px);
+      font-weight: 800;
+      color: var(--accent);
+      margin: 12px 0 8px;
+      line-height: 1.1;
+    }
+
+    #summary {
+      margin: 0 0 20px;
+      font-size: clamp(14.5px, 2.7vw, 16px);
+      line-height: 1.5;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .review {
+      margin-top: 22px;
+      text-align: left;
+    }
+
+    .review-item {
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: rgba(23, 45, 60, 0.55);
+      border-radius: 12px;
+      margin: 10px 0;
+      font-size: clamp(13.5px, 2.4vw, 14.5px);
+      line-height: 1.5;
+    }
+
+    .review-item p {
+      margin: 6px 0 0;
+    }
+
+    .tag-ok {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tag-no {
+      color: var(--wrong);
+      font-weight: 700;
+    }
+
+    @media (max-width: 480px) {
+      .options.truefalse {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .actions .primary {
+        width: 100%;
+      }
+
+      .result-actions .primary,
+      .result-actions .secondary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="start" class="card">
+      <div class="top">
+        <span class="pill">PKWU · Herbal Nonpangan</span>
+        <span class="pill">25 soal</span>
+      </div>
+      <h1>Kuis Herbal 🌿</h1>
+      <p class="sub">Latihan berdasarkan teks soal yang kamu kirim. Isi pertanyaan dan pilihan dijaga; urutan pilihan pilihan-ganda diacak setiap sesi.</p>
+      <ul>
+        <li>25 soal asli (pilihan ganda dan benar/salah)</li>
+        <li>Pilihan A–E diacak untuk soal pilihan ganda</li>
+        <li>Skor dan review jawaban di akhir</li>
+        <li>Bisa diulang kapan saja</li>
+      </ul>
+      <button class="primary" onclick="startQuiz()">Mulai kuis</button>
+    </section>
+
+    <section id="quiz" class="card hide">
+      <div class="top">
+        <span class="pill" id="num"></span>
+        <span class="pill" id="scoreLive"></span>
+      </div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div id="question"></div>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback"></div>
+      <div class="actions">
+        <span class="small" id="hint">Pilih satu jawaban.</span>
+        <button id="next" class="primary" disabled onclick="nextQuestion()">Berikutnya →</button>
+      </div>
+    </section>
+
+    <section id="result" class="card result hide">
+      <div class="pill">Kuis selesai</div>
+      <h1>Hasil latihan</h1>
+      <div class="score" id="finalScore"></div>
+      <p id="summary"></p>
+      <div class="result-actions">
+        <button class="primary" onclick="showReview()">Lihat pembahasan</button>
+        <button class="secondary" onclick="startQuiz()">Ulangi kuis</button>
+      </div>
+      <div id="review" class="review hide"></div>
+    </section>
+  </main>
+
+  <script>
+    const original = [
+      {"type": "mc", "q": "Maya sering merasa tegang, cemas, dan lelah secara mental setelah bekerja di depan layar komputer sepanjang hari. Ia menyalakan diffuser penyerbuk aroma di ruang kerjanya dengan meneteskan minyak esensial tanaman serai. Efek terapeutik utama minyak serai yang langsung dirasakan oleh Maya adalah…", "opts": ["Peningkatan tekanan darah secara mendadak", "Sensasi aromaterapi relaksasi serta efek antimikroba ruangan", "Rasa kantuk berat yang tidak terkontrol di siang hari", "Penurunan daya ingat sementara", "Efek mendinginkan kulit secara topikal tanpa aroma"], "ans": 1},
+      {"type": "mc", "q": "Siska mengeluhkan kulit wajahnya yang kemerahan dan perih akibat iritasi ringan setelah beraktivitas di bawah paparan sinar matahari sore. Ia memoleskan salep herbal kamomil (chamomile). Kandungan senyawa aktif spesifik dalam kamomil yang bekerja menenangkan iritasi tersebut adalah…", "opts": ["Minyak esensial antiinflamasi", "Andrographolide dan saponin", "Kurkumin dan piperin", "Eugenol dan tanin cair", "Vitamin C sintetis dan menthol"], "ans": 0},
+      {"type": "mc", "q": "Selain memberikan nilai estetika keharuman, sifat biologis komprehensif minyak atsiri herbal yang menyebabkannya sangat efektif diformulasikan ke dalam produk hand sanitizer dan sabun mandi adalah…", "opts": ["Bersifat antibakteri, antivirus, dan antijamur", "Bersifat racun keras bagi jaringan kulit manusia", "Kemampuannya menyerap radiasi nuklir", "Sifatnya yang dapat membekukan darah dalam pembuluh", "Bersifat korosif terhadap benda padat"], "ans": 0},
+      {"type": "mc", "q": "Siti bermaksud membuat sabun pembersih tangan cair ramah lingkungan untuk anak-anak sekolah dasar guna mencegah penularan kuman penyakit. Ia mengekstrak daun sirih yang melimpah di pekarangan rumahnya. Kombinasi kandungan senyawa alami daun sirih manakah yang secara bersama-sama memberikan daya antiseptik, antibakteri, dan antioksidan yang kuat?", "opts": ["Andrographolide, kurkumin, dan eugenol", "Minyak atsiri, fenol, tanin, dan flavonoid", "Linalool, geraniol, dan kurkuminoid", "Saponin murni dan vitamin C sintetis", "Asam sitrat, tanin, dan ekstrak menthol"], "ans": 1},
+      {"type": "tf", "q": "Mengapa dalam rantai industri kosmetik herbal, minyak atsiri (essential oil) dijuluki sebagai bahan ‘inti’ dan memiliki harga jual per mililiter yang paling tinggi dibandingkan ekstrak cair biasa? Karena merupakan konsentrat hasil penyulingan senyawa volatil bernilai tinggi.", "ans": true},
+      {"type": "tf", "q": "Ibu Lina memproduksi sabun mandi batang berbahan dasar ekstrak sirih. Selain membersihkan kotoran fisik, nilai tambah utama sabun sirih ini jika dibandingkan dengan sabun detergen kimia sintetis biasa adalah melindungi kulit dari mikroorganisme secara antiseptik alami tanpa mengiritasi keras.", "ans": true},
+      {"type": "mc", "q": "Dewi sering terganggu oleh jerawat batu (acne vulgaris) yang meradang di area wajah. Dokter kulit menyarankan penggunaan bahan alami pendamping yang mengandung antioksidan kuat untuk menekan pertumbuhan bakteri penyebab jerawat sekaligus meredakan pembengkakan kemerahan. Masker wajah berbahan rimpang kunyit dipilih karena kandungan senyawa aktif utamanya, yaitu…", "opts": ["Eugenol", "Kurkumin", "Andrographolide", "Citronellal", "Chamazulene"], "ans": 1},
+      {"type": "mc", "q": "Seorang peneliti herbal membandingkan keunggulan ekstrak daun sirih dengan cengkeh untuk memformulasi sabun mandi antiseptik. Persamaan mendasar sifat farmakologis kedua tanaman herbal ini dalam produk kebersihan tubuh adalah…", "opts": ["Keduanya tidak mengandung minyak atsiri", "Keduanya kaya akan senyawa antiseptik", "Keduanya hanya bisa diolah menjadi minuman seduhan", "Keduanya berfungsi sebagai bahan pemutih pakaian", "Keduanya tidak memiliki nilai ekonomi di pasar"], "ans": 1},
+      {"type": "mc", "q": "Seorang petani menyuling 100 kg bunga lavender segar dengan ketel uap. Setelah melewati kondensor, diperoleh cairan minyak atsiri murni. Karakteristik fisik khas minyak atsiri lavender yang membedakannya dari air suling adalah…", "opts": ["Berwarna hitam pekat dan padat seperti batu", "Bersifat mudah menguap (volatil)", "Sangat mudah larut bersatu sempurna dalam air tanpa batas", "Tidak memiliki bau sama sekali dan mengkristal di suhu ruang", "Memiliki berat jenis yang selalu jauh lebih berat dari raksa"], "ans": 1},
+      {"type": "mc", "q": "Rian mengalami masalah sulit tidur (insomnia) di malam hari akibat stres pekerjaan, sekaligus sering terganggu oleh gigitan nyamuk di kamarnya. Tanaman herbal manakah yang paling multifungsi untuk diolah menjadi produk non-pangan berupa lilin aromaterapi atau lotion guna mengatasi kedua masalah Rian sekaligus?", "opts": ["Sambiloto", "Kunyit", "Lavender", "Sirih", "Kamomil"], "ans": 2},
+      {"type": "tf", "q": "Sebuah bisnis industri kreatif membuat produk lilin aromaterapi lavender. Saat lilin ini dinyalakan di dalam kamar mandi atau ruang tidur sebelum beristirahat, fungsi psikologis utama yang dicari oleh konsumen adalah menerangi ruangan setara dengan lampu sorot stadion.", "ans": false},
+      {"type": "mc", "q": "Sebuah klinik kesehatan meracik hand sanitizer herbal berbahan dasar ekstrak daun sirih sebagai opsi bagi pasien yang alergi terhadap pembersih tangan berbasis alkohol konsentrasi tinggi. Alasan pemilihan sirih sebagai substitusi alkohol adalah…", "opts": ["Ekstrak sirih tidak berwarna sehingga tidak terlihat", "Sirih memiliki senyawa fenol dan antiseptik alami", "Daun sirih sangat mudah terbakar jika terkena percikan api", "Harga daun sirih selalu gratis di semua daerah", "Sirih mengandung alkohol alami sebanyak 95%"], "ans": 1},
+      {"type": "tf", "q": "Pak Joko hendak membuka industri kosmetik herbal. Ia meluangkan waktu satu bulan penuh untuk menyusun dokumen perencanaan bisnis yang matang dari deskripsi hingga proyeksi keuangan. Tujuan utama Pak Joko melakukan perencanaan ini adalah memastikan tidak ada pesaing lain yang boleh berjualan di kota yang sama.", "ans": false},
+      {"type": "mc", "q": "Pak Bowo mengekstrak daun sirih dengan cara merebusnya langsung dalam air mendidih versus menyulingnya menggunakan ketel uap minyak atsiri. Keunggulan utama minyak atsiri hasil penyulingan dibandingkan air rebusan biasa adalah…", "opts": ["Minyak atsiri lebih cepat basi dalam dua jam", "Minyak atsiri merupakan konsentrat murni", "Air rebusan mengandung lebih banyak minyak murni", "Penyulingan tidak memerlukan peralatan sama sekali", "Air rebusan dapat menguap sempurna tanpa sisa"], "ans": 1},
+      {"type": "mc", "q": "Aris mencatat modal awal alat Rp5.000.000, biaya bahan baku Rp2.000.000, serta menargetkan keuntungan bersih Rp1.500.000 per bulan dari jualan pelembap bibir. Dua tahapan perencanaan usaha yang dicakup dalam kegiatan Aris tersebut adalah…", "opts": ["Deskripsi Usaha dan Analisis Pasar", "Biaya Produksi dan Proyeksi Pendapatan", "Analisis Pasar dan Proyeksi Pendapatan", "Deskripsi Usaha dan Strategi Pemasaran", "Strategi Pemasaran dan Analisis Pasar"], "ans": 1},
+      {"type": "tf", "q": "Doni merancang strategi mempromosikan lilin aromaterapi lavendernya melalui pembuatan konten edukasi di TikTok, endorsement selebgram, serta membuka booth di pameran kerajinan. Langkah Doni dalam skema perencanaan usaha tergolong pada Strategi Pemasaran.", "ans": true},
+      {"type": "tf", "q": "Apabila seorang calon pengusaha sabun herbal sirih langsung meluncurkan produknya dalam jumlah ribuan unit tanpa melakukan ‘Analisis Pasar’ terlebih dahulu, risiko bisnis paling nyata yang membayangi usahanya adalah produk tidak sesuai kebutuhan/selera konsumen sehingga tidak laku dan kalah bersaing.", "ans": true},
+      {"type": "mc", "q": "Dalam proses penyulingan minyak atsiri cengkeh, mengapa teknisi operator distilasi harus mengontrol suhu uap air secara cermat agar tidak terlalu tinggi melampaui batas yang ditentukan?", "opts": ["Agar ketel distilasi tidak berubah warna menjadi merah", "Untuk mencegah kerusakan pada senyawa aktif beraroma", "Agar air di dalam ketel tidak pernah habis", "Agar minyak atsiri berubah menjadi gas abadi", "Untuk memperlambat proses ekstraksi hingga bertahun-tahun"], "ans": 1},
+      {"type": "mc", "q": "Sebuah laboratorium kecantikan memformulasi produk serum wajah alami gabungan dari ekstrak sambiloto dan kunyit. Alasan ilmiah paling tepat dibalik kombinasi kedua bahan herbal tersebut dalam produk kosmetik adalah…", "opts": ["Menghasilkan warna merah menyala alami tanpa bahan pewarna", "Menyinergikan sifat regenerasi kulit sambiloto dengan sifat antiinflamasi", "Menghilangkan aroma herbal agar serum tidak berbau", "Membuat produk serum tahan disimpan hingga 20 tahun", "Menurunkan harga jual produk agar dapat dijual sangat murah"], "ans": 1},
+      {"type": "mc", "q": "Lina menyebarkan kuesioner online kepada 200 responden calon konsumen untuk mengetahui seberapa besar minat masyarakat membeli hand sanitizer herbal berbahan sirih, serta memetakan produk kompetitor di pasar. Langkah Lina ini merupakan tahap…", "opts": ["Deskripsi Usaha", "Strategi Pemasaran", "Biaya Produksi", "Analisis Pasar", "Proyeksi Pendapatan"], "ans": 3},
+      {"type": "mc", "q": "Seorang pencinta alam memproduksi lotion herbal yang menggabungkan ekstrak lavender dan minyak atsiri serai untuk digunakan saat kegiatan jelajah hutan (camping). Manfaat ganda utama yang diperoleh pengguna lotion ini adalah…", "opts": ["Kulit menjadi berkilau di dalam kegelapan malam", "Menjaga kelembapan kulit sekaligus melindungi dari gigitan serangga", "Meningkatkan suhu tubuh hingga 40 derajat Celsius", "Menggantikan fungsi pakaian hangat di area pegunungan", "Menarik perhatian hewan liar untuk mendekat"], "ans": 1},
+      {"type": "mc", "q": "Pak Joko menyuling rumpun serai wangi di pabrik rumahannya. Cairan minyak atsiri serai yang dihasilkan dari penampung distilat paling tepat dialokasikan sebagai bahan baku utama untuk industri pembuatan…", "opts": ["Aromaterapi relaksasi dan kosmetik", "Bahan bakar mesin disel kapal laut", "Sirup manis konsumsi anak-anak", "Pupuk kimia buatan skala besar", "Pewarna tekstil pakaian wol"], "ans": 0},
+      {"type": "mc", "q": "Seorang wirausahawan kosmetik memproduksi serum minyak aromaterapi berbasis cengkeh untuk perlindungan kulit dari paparan radikal bebas polusi perkotaan. Keunggulan utama minyak atsiri cengkeh dibandingkan minyak atsiri herbal lainnya dalam aplikasi perawatan kulit adalah…", "opts": ["Kemampuannya mendinginkan suhu kulit secara instan", "Aroma manis buah yang disukai anak-anak", "Kandungan antioksidan kuat yang ampuh melawan radikal bebas", "Kemampuannya mengubah pigmen warna kulit menjadi cerah putih", "Kandungan airnya yang sangat tinggi untuk hidrasi"], "ans": 2},
+      {"type": "mc", "q": "Tono hendak mendirikan wirausaha minyak atsiri sirih. Sebelum membeli mesin distilasi, ia terlebih dahulu merumuskan visi perusahaan, tujuan jangka panjang, serta deskripsi umum keunggulan produknya. Tahapan perencanaan usaha yang sedang dilakukan Tono adalah…", "opts": ["Deskripsi Usaha", "Analisis Pasar", "Strategi Pemasaran", "Biaya Produksi", "Proyeksi Pendapatan"], "ans": 0},
+      {"type": "mc", "q": "Dalam sistem alat penyulingan minyak atsiri, uap panas yang membawa molekul minyak dari daun lavender dialirkan melewati pipa spiral yang direndam air dingin. Perubahan wujud zat dari uap menjadi cairan minyak murni pada proses ini dinamakan…", "opts": ["Sublimasi", "Evaporasi", "Kondensasi", "Kristalisasi", "Oksidasi"], "ans": 2}
+    ];
+
+    let quiz = [], idx = 0, score = 0, answers = [];
+
+    function shuffle(arr) {
+      let a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz() {
+      quiz = shuffle(original).map(q => {
+        if (q.type === 'mc') {
+          let opts = q.opts.map((t, i) => ({ t, correct: i === q.ans }));
+          return { ...q, opts: shuffle(opts) };
+        }
+        return q;
+      });
+      idx = 0;
+      score = 0;
+      answers = [];
+      document.getElementById('start').classList.add('hide');
+      document.getElementById('result').classList.add('hide');
+      document.getElementById('quiz').classList.remove('hide');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function render() {
+      let q = quiz[idx];
+      document.getElementById('num').textContent = `Soal ${idx + 1} / ${quiz.length}`;
+      document.getElementById('scoreLive').textContent = `Skor: ${score}`;
+      document.getElementById('bar').style.width = `${(idx / quiz.length) * 100}%`;
+      document.getElementById('question').textContent = q.q;
+      document.getElementById('hint').textContent = 'Pilih satu jawaban.';
+
+      let opts = document.getElementById('options');
+      opts.innerHTML = '';
+
+      let fb = document.getElementById('feedback');
+      fb.className = 'feedback';
+      fb.textContent = '';
+
+      let nextBtn = document.getElementById('next');
+      nextBtn.disabled = true;
+      nextBtn.textContent = idx === quiz.length - 1 ? 'Lihat hasil' : 'Berikutnya →';
+
+      if (q.type === 'mc') {
+        opts.className = 'options';
+        q.opts.forEach((o, i) => {
+          let b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'option';
+          b.innerHTML = `<span class="letter">${String.fromCharCode(65 + i)}</span><span>${esc(o.t)}</span>`;
+          b.onclick = () => selectMC(i);
+          opts.appendChild(b);
+        });
+      } else {
+        opts.className = 'options truefalse';
+        ['Benar', 'Salah'].forEach((v, i) => {
+          let b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'option tfbtn';
+          b.textContent = v;
+          b.onclick = () => selectTF(i === 0);
+          opts.appendChild(b);
+        });
+      }
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c]));
+    }
+
+    function reveal(correct, chosen) {
+      let q = quiz[idx];
+      answers.push({ q, chosen, correct });
+      if (correct) score++;
+
+      let fb = document.getElementById('feedback');
+      let rightLabel = q.type === 'mc'
+        ? q.opts.find(o => o.correct).t
+        : (q.ans ? 'Benar' : 'Salah');
+
+      fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+      fb.textContent = correct
+        ? 'Benar!'
+        : 'Belum tepat. Jawaban yang benar: ' + rightLabel;
+
+      document.querySelectorAll('.option').forEach((b, i) => {
+        b.disabled = true;
+        if (q.type === 'mc') {
+          if (q.opts[i].correct) b.classList.add('correct');
+          else if (i === chosen) b.classList.add('incorrect');
+        } else {
+          if ((i === 0) === q.ans) b.classList.add('correct');
+          else if ((i === 0) === chosen) b.classList.add('incorrect');
+        }
+      });
+
+      document.getElementById('scoreLive').textContent = `Skor: ${score}`;
+      document.getElementById('next').disabled = false;
+      document.getElementById('hint').textContent = 'Jawaban sudah dicatat.';
+    }
+
+    function selectMC(i) {
+      reveal(quiz[idx].opts[i].correct, i);
+    }
+
+    function selectTF(v) {
+      reveal(v === quiz[idx].ans, v ? 0 : 1);
+    }
+
+    function nextQuestion() {
+      idx++;
+      if (idx >= quiz.length) finish();
+      else render();
+    }
+
+    function finish() {
+      document.getElementById('quiz').classList.add('hide');
+      document.getElementById('result').classList.remove('hide');
+      document.getElementById('finalScore').textContent = `${score} / ${quiz.length}`;
+      document.getElementById('summary').textContent = `Nilai: ${Math.round(score / quiz.length * 100)}% — ${score === quiz.length ? 'Sempurna!' : score >= 20 ? 'Bagus sekali!' : 'Terus latihan, kamu pasti makin menguasai.'}`;
+      document.getElementById('review').classList.add('hide');
+      document.getElementById('bar').style.width = '100%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showReview() {
+      let r = document.getElementById('review');
+      r.innerHTML = '<h2>Review jawaban</h2>' + answers.map((a, i) => {
+        let correctText = a.q.type === 'mc'
+          ? a.q.opts.find(o => o.correct).t
+          : (a.q.ans ? 'Benar' : 'Salah');
+
+        let chosenText = a.q.type === 'mc'
+          ? (a.q.opts[a.chosen] ? `${String.fromCharCode(65 + a.chosen)}. ${a.q.opts[a.chosen].t}` : '-')
+          : (a.chosen === 0 ? 'Benar' : 'Salah');
+
+        return `
+          <div class="review-item">
+            <b>${i + 1}. ${esc(a.q.q)}</b>
+            <p>Jawaban kamu: ${esc(chosenText)} <span class="${a.correct ? 'tag-ok' : 'tag-no'}">${a.correct ? '✓' : '✗'}</span></p>
+            <p>Jawaban benar: <b>${esc(correctText)}</b></p>
+          </div>
+        `;
+      }).join('');
+      r.classList.toggle('hide');
+    }
+  </script>
+</body>
+</html>
